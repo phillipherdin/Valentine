@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valentinstag 💘</title>
+
+<style>
+:root{
+  --bg:#fff0f6;
+  --card:#ffffffcc;
+  --accent:#e91e63;
+  --accent2:#ff80ab;
+}
+
+html,body{
+  height:100%;
+  margin:0;
+  font-family:system-ui,sans-serif;
+  background:radial-gradient(circle,#ffe3ee,#ffd6ea 40%,var(--bg));
+}
+
+.wrap{
+  min-height:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.card{
+  width:min(560px,96vw);
+  background:var(--card);
+  border-radius:18px;
+  box-shadow:0 12px 40px rgba(233,30,99,.25);
+  padding:28px;
+  text-align:center;
+}
+
+.step{ display:none; }
+.step.active{ display:block; }
+
+.btns{
+  position:relative;
+  min-height:150px;
+  margin-top:20px;
+}
+
+button{
+  padding:12px 18px;
+  border:none;
+  border-radius:999px;
+  font-size:1rem;
+  cursor:pointer;
+  box-shadow:0 6px 16px rgba(0,0,0,.15);
+}
+
+#yesBtn,.yes{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;
+}
+
+#noBtn{
+  background:#eee;
+  position:absolute;
+  pointer-events:none;
+}
+
+.helpBtn{
+  position:absolute;
+  bottom:-8px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:.65rem;
+  padding:4px 10px;
+  opacity:.6;
+}
+
+/* Emoji */
+.emojiWrap{
+  position:relative;
+  height:120px;
+  margin:20px 0;
+}
+
+.woman{
+  font-size:64px;
+  animation:fear .9s infinite;
+}
+
+.gun{
+  font-size:64px;
+  position:absolute;
+  left:110px;
+  top:10px;
+  transform-origin:center;
+  animation:aim 0.7s infinite alternate;
+}
+
+/* Angst */
+@keyframes fear{
+  0%{transform:translateX(0) scale(1);}
+  25%{transform:translateX(-2px) scale(1.03);}
+  50%{transform:translateX(2px) scale(.97);}
+  75%{transform:translateX(-1px) scale(1.02);}
+}
+
+/* Pistole zielt AUF die Frau */
+@keyframes aim{
+  0%{transform:rotate(170deg);}
+  100%{transform:rotate(190deg);}
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<!-- STEP 1 -->
+<div class="card step active" id="step1">
+  <h1>Willst du mein Valentinstag Schatz sein? 💖</h1>
+  <div class="btns" id="playArea">
+    <button id="yesBtn">JA ✨</button>
+    <button id="noBtn">Nein</button>
+    <button class="helpBtn" id="helpBtn">Hilfe</button>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="card step" id="success">
+  <h1>Wuhuuuu ❤️ Richtige Entscheidung!</h1>
+</div>
+
+<!-- HELP 1 -->
+<div class="card step" id="help1">
+  <h1>Bist du dir sicher, dass du Hilfe benötigst?</h1>
+  <div class="btns">
+    <button class="yes">Ja</button>
+    <button class="no">Nein</button>
+  </div>
+</div>
+
+<!-- HELP 2 -->
+<div class="card step" id="help2">
+  <h1>Ganz sicher?</h1>
+  <div class="btns">
+    <button class="yes">Ja</button>
+    <button class="no">Nein</button>
+  </div>
+</div>
+
+<!-- EMOJI -->
+<div class="card step" id="emoji">
+  <div class="emojiWrap">
+    <span class="woman">👩</span>
+    <span class="gun">🔫</span>
+  </div>
+  <div class="btns">
+    <button class="yes">Ja</button>
+    <button class="no">Nein</button>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="card step" id="final">
+  <h1>Damit hast du dein Essen beim Schlotfeger verspielt.</h1>
+
+  <!-- 📸 HIER DEIN BILD -->
+  <img 
+    src="Sauer.jpg"
+    alt="ME SAUER"
+    style="
+      max-width:100%;
+      border-radius:16px;
+      margin-top:16px;
+      box-shadow:0 8px 30px rgba(0,0,0,.25);
+    ">
+</div>
+
+</div>
+
+<script>
+const steps=document.querySelectorAll('.step');
+const noBtn=document.getElementById('noBtn');
+const play=document.getElementById('playArea');
+
+const fireworkSound=new Audio('firework.mp3');
+const woopSound=new Audio('woop.mp3');
+
+function show(id){
+  steps.forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+document.getElementById('yesBtn').onclick=()=>{
+  fireworkSound.play();
+  show('success');
+};
+
+document.getElementById('helpBtn').onclick=()=>show('help1');
+
+document.querySelectorAll('.no').forEach(b=>{
+  b.onclick=()=>show('step1');
+});
+
+document.querySelectorAll('.yes').forEach(b=>{
+  b.addEventListener('click',()=>{
+    fireworkSound.currentTime=0;
+    fireworkSound.play();
+  });
+});
+
+document.querySelector('#help1 .yes').onclick=()=>show('help2');
+document.querySelector('#help2 .yes').onclick=()=>show('emoji');
+
+document.querySelector('#emoji .yes').onclick=()=>{
+  woopSound.play();
+  show('final');
+};
+
+/* ❌ NEIN BUTTON: nur bei Hover */
+function moveNo(){
+  const area=play.getBoundingClientRect();
+  const btn=noBtn.getBoundingClientRect();
+  const x=Math.random()*(area.width-btn.width);
+  const y=Math.random()*(area.height-btn.height);
+  noBtn.style.left=x+'px';
+  noBtn.style.top=y+'px';
+}
+
+/* reagiert auf Mausnähe */
+play.addEventListener('mousemove',(e)=>{
+  if(!document.getElementById('step1').classList.contains('active')) return;
+
+  const r=noBtn.getBoundingClientRect();
+  const cx=r.left+r.width/2;
+  const cy=r.top+r.height/2;
+  const dist=Math.hypot(e.clientX-cx,e.clientY-cy);
+
+  if(dist<90){
+    moveNo();
+  }
+});
+
+/* initiale Position */
+window.onload=()=>moveNo();
+</script>
+
+</body>
+</html>
